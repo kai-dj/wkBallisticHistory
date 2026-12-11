@@ -1,0 +1,95 @@
+# wkBallisticHistory look "gunner" – derived from gorilla-map.txt (tools: by hand/script, 2026-12-11).
+# Worms are drawn by the GUNNER code itself ('M' on the 8x14 text grid). Objects: glyph=C = one EGA character,
+# shot = an invisible projectile whose landing point is reported. Everything else hidden.
+
+[worm]
+?ghost        0   0 16 16   1  0 0   feet 1   glyph=M
+*             0   0 16 16   1  0 0   feet 1   glyph=M
+
+[object]
+cursor*       0   0  8 14   1  0 0   c 0  glyph=+
+mine*         0   0  8 14   1  0 0   c 0  glyph=*
+oildrum*      0   0  8 14   1  0 0   c 0  glyph=O
+ucrate*       0   0  8 14   1  0 0   c 0  glyph=35   # "#" (a literal # would start a comment)
+wcrate*       0   0  8 14   1  0 0   c 0  glyph=35   # "#" (a literal # would start a comment)
+ccrate*       0   0  8 14   1  0 0   c 0  glyph=35   # "#" (a literal # would start a comment)
+mcrate*       0   0  8 14   1  0 0   c 0  glyph=35   # "#" (a literal # would start a comment)
+missile.spr   -1  -1  0  0   1  0 0   c 0  shot
+hmissil1.spr  -1  -1  0  0   1  0 0   c 0  shot
+hmissil2.spr  -1  -1  0  0   1  0 0   c 0  shot
+mortar.spr    -1  -1  0  0   1  0 0   c 0  shot
+grenade.spr   -1  -1  0  0   1  0 0   c 0  shot
+cluster.spr   -1  -1  0  0   1  0 0   c 0  shot
+clustlet.spr  -1  -1  0  0   1  0 0   c 0  shot
+banana.spr    -1  -1  0  0   1  0 0   c 0  shot
+sbanana.spr   -1  -1  0  0   1  0 0   c 0  shot
+airmisl.spr   -1  -1  0  0   1  0 0   c 0  shot
+hgrenade.spr  -1  -1  0  0   1  0 0   c 0  shot
+petrolbm.spr  -1  -1  0  0   1  0 0   c 0  shot
+hairmsl.spr   -1  -1  0  0   1  0 0   c 0  shot
+hcluster.spr  -1  -1  0  0   1  0 0   c 0  shot
+mbbomb.spr    -1  -1  0  0   1  0 0   c 0  shot
+dynamite.spr  -1  -1  0  0   1  0 0   c 0  shot
+sheepwlk.spr  -1  -1  0  0   1  0 0   c 0  shot
+sheepfal.spr  -1  -1  0  0   1  0 0   c 0  shot
+sheepbrn.spr  -1  -1  0  0   1  0 0   c 0  shot
+spsheep1.spr  -1  -1  0  0   1  0 0   c 0  shot
+spsheep2.spr  -1  -1  0  0   1  0 0   c 0  shot
+aquashp1.spr  -1  -1  0  0   1  0 0   c 0  shot
+aquashp2.spr  -1  -1  0  0   1  0 0   c 0  shot
+cowwalk.spr   -1  -1  0  0   1  0 0   c 0  shot
+cowjump.spr   -1  -1  0  0   1  0 0   c 0  shot
+donkey.spr    -1  -1  0  0   1  0 0   c 0  shot
+moledig1.spr  -1  -1  0  0   1  0 0   c 0  shot
+moledig2.spr  -1  -1  0  0   1  0 0   c 0  shot
+moledig3.spr  -1  -1  0  0   1  0 0   c 0  shot
+moledive.spr  -1  -1  0  0   1  0 0   c 0  shot
+molewalk.spr  -1  -1  0  0   1  0 0   c 0  shot
+skunk1.spr    -1  -1  0  0   1  0 0   c 0  shot
+skunk2.spr    -1  -1  0  0   1  0 0   c 0  shot
+woman.spr     -1  -1  0  0   1  0 0   c 0  shot
+sally.spr     -1  -1  0  0   1  0 0   c 0  shot
+lshpwlk.spr   -1  -1  0  0   1  0 0   c 0  shot
+clonewlk.spr  -1  -1  0  0   1  0 0   c 0  shot
+letter1.spr   -1  -1  0  0   1  0 0   c 0  shot
+letter2.spr   -1  -1  0  0   1  0 0   c 0  shot
+pigeonr0.spr  -1  -1  0  0   1  0 0   c 0  shot
+pigeonr1.spr  -1  -1  0  0   1  0 0   c 0  shot
+pigeonr2.spr  -1  -1  0  0   1  0 0   c 0  shot
+pigeonr3.spr  -1  -1  0  0   1  0 0   c 0  shot
+meteor.spr    -1  -1  0  0   1  0 0   c 0  shot
+fireball.spr  -1  -1  0  0   1  0 0   c 0  shot
+carpet1.spr   -1  -1  0  0   1  0 0   c 0  shot
+carpet2.spr   -1  -1  0  0   1  0 0   c 0  shot
+vase.spr      -1  -1  0  0   1  0 0   c 0  shot
+canon.spr     -1  -1  0  0   1  0 0   c 0  shot
+canoff.spr    -1  -1  0  0   1  0 0   c 0  shot
+bible.spr     -1  -1  0  0   1  0 0   c 0  shot
+phone.spr     -1  -1  0  0   1  0 0   c 0  shot
+tamborin.spr  -1  -1  0  0   1  0 0   c 0  shot
+hclustlt.spr  -1  -1  0  0   1  0 0   c 0  shot
+vasebit1.spr  -1  -1  0  0   1  0 0   c 0  shot
+vasebit2.spr  -1  -1  0  0   1  0 0   c 0  shot
+vasebit3.spr  -1  -1  0  0   1  0 0   c 0  shot
+circle25.spr  -1  -1  0  0   1  0 0   c 0
+circle50.spr  -1  -1  0  0   1  0 0   c 0
+circle75.spr  -1  -1  0  0   1  0 0   c 0
+circl100.spr  -1  -1  0  0   1  0 0   c 0
+elipse25.spr  -1  -1  0  0   1  0 0   c 0
+elipse50.spr  -1  -1  0  0   1  0 0   c 0
+elipse75.spr  -1  -1  0  0   1  0 0   c 0
+elips100.spr  -1  -1  0  0   1  0 0   c 0
+gassgrn.spr   -1  -1  0  0   1  0 0   c 0
+flame*        -1  -1  0  0   1  0 0   c 0
+petrol*       -1  -1  0  0   1  0 0   c 0
+expow.spr     -1  -1  0  0   1  0 0   c 0
+exbiff.spr    -1  -1  0  0   1  0 0   c 0
+expoot.spr    -1  -1  0  0   1  0 0   c 0
+exfoom.spr    -1  -1  0  0   1  0 0   c 0
+crshair*      -1  -1  0  0   1  0 0   c 0
+blob.spr      -1  -1  0  0   1  0 0   c 0
+exhaust.spr   -1  -1  0  0   1  0 0   c 0
+hexhaust.spr  -1  -1  0  0   1  0 0   c 0
+mexhaust.spr  -1  -1  0  0   1  0 0   c 0
+smklt*        -1  -1  0  0   1  0 0   c 0
+smkdrk*       -1  -1  0  0   1  0 0   c 0

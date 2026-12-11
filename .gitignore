@@ -1,0 +1,6 @@
+wkBallisticHistory/gorilla/gorilla-byo.bin
+*.bas
+*.BAS
+build/
+__pycache__/
+*.log

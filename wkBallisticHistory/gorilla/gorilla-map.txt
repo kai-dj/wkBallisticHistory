@@ -1,0 +1,139 @@
+# wkGORILLAdotBAS – W:A sprite → own sheet gorilla.bin (320 × 80, tools/make_assets.py). Format: see wkWormsOne's
+# worms1-map.txt (name x y w h frames stepx stepy anchor [flip] [options]); first match wins; x = -1 hides a sprite.
+# Sheet: (0,0) chimp arms down · (16,0) left arm up · (32,0) right arm up (faces right as drawn) · (48,0) both arms up · (80,0) eyes shut · (96,0) eating a banana · (112,0) DOS mouse arrow 8×12 · (128,0)/(136,0) fire 4×5 ·
+#        (160..208,32) juggling, 4 cells 16×24 · (160,0) red headband · (224,32) green ring 41 ·
+#        (32,0) holds a banana in the raised hand ·
+#        (64,0) pixel hat (colour index 8 = the hat's colour) · row 16: banana, 4 turns ·
+#        row 32: red rings 9/21/25/41 px at x 0/11/34/61, mine (110) 6×3, oil drum (120) 8×10, weapon crate (130) 8×9,
+#        health crate (140) 8×9. Option spin=N: frame from the position (one step per N px).
+# Everything without an entry is hidden ([Gorilla] HideUnmapped=1; worm extras like arrows: PassExtras=0).
+
+[worm]
+# teleport (also the start placement): the worm is gone – the cursor becomes the chimp with both arms up
+wtel*         -1  -1  0  0   1  0 0   feet 1
+# aiming / charging / throwing: the throwing arm up (GORILLA.BAS raises the arm on the throw)
+wbaz*         32   0 16 16   1  0 0   feet 1
+wbz2*         32   0 16 16   1  0 0   feet 1
+wbz3*         32   0 16 16   1  0 0   feet 1
+whgr*         32   0 16 16   1  0 0   feet 1
+wthr*         32   0 16 16   1  0 0   feet 1
+wgrn*         32   0 16 16   1  0 0   feet 1
+wcls*         32   0 16 16   1  0 0   feet 1
+wban*         32   0 16 16   1  0 0   feet 1
+# idle, on purpose: blinking, scratching (arm up / down), eating a banana
+wblink*        0   0 16 16   2 80 0   feet 1
+wscrtch*       0   0 16 16   2 16 0   feet 1
+wmunch*        0   0 16 16   2 96 0   feet 1
+# victory dance: both arms alternate (GORILLA.BAS: left up / right up)
+wwinner*      16   0 16 16   2 16 0   feet 1
+# skipping a turn: juggling bananas (16×24 cells, off keeps the feet)
+wskipgo*     160  32 16 24   4 16 0   feet 1   off=0,-8
+# kamikaze, fire punch, dragon ball, bandana: a red blocky headband
+wkam*        160   0 16 16   1  0 0   feet 1
+wfir*        160   0 16 16   1  0 0   feet 1
+wbnd*        160   0 16 16   1  0 0   feet 1
+# everything else: the plain chimp (fallback, no red marking)
+?aim          32   0 16 16   1  0 0   feet 1
+?weapon        0   0 16 16   1  0 0   feet 1
+# not a worm sprite: W:A's placement preview at the cursor (teleport, start placement) – arrow hidden meanwhile
+?ghost        48   0 16 16   1  0 0   feet 1
+# not a worm sprite: the pixel hat put on a chimp that wears a wkHatFun hat (sheet top rows at the head: off 0,-2)
+?hat          64   0 16 16   1  0 0   feet 1   off=0,-2
+# fallback (must stay last: an empty prefix matches everything)
+*              0   0 16 16   1  0 0   feet 1
+
+[object]
+# mouse pointer (teleport, air strike …): a DOS arrow, tip on the spot (off = half the size)
+cursor*      112   0  8 12   1  0 0   c 0  size=67 off=4,6
+mine*        110  32  6  3   1  0 0   c 0
+oildrum*     120  32  8 10   1  0 0   c 0
+ucrate*      130  32  8  9   1  0 0   c 0
+wcrate*      130  32  8  9   1  0 0   c 0
+ccrate*      130  32  8  9   1  0 0   c 0
+mcrate*      140  32  8  9   1  0 0   c 0
+# projectiles → banana (W:A's frame = flight angle / spin)
+missile.spr    0  16 16 16   4 16 0   c 0  spin=6
+hmissil1.spr   0  16 16 16   4 16 0   c 0  spin=6
+hmissil2.spr   0  16 16 16   4 16 0   c 0  spin=6
+mortar.spr     0  16 16 16   4 16 0   c 0  spin=6
+grenade.spr    0  16 16 16   4 16 0   c 0  spin=6
+cluster.spr    0  16 16 16   4 16 0   c 0  spin=6
+clustlet.spr   0  16 16 16   4 16 0   c 0  spin=6  size=67
+banana.spr     0  16 16 16   4 16 0   c 0  spin=6
+sbanana.spr    0  16 16 16   4 16 0   c 0  spin=6
+airmisl.spr    0  16 16 16   4 16 0   c 0  spin=6
+hgrenade.spr   0  16 16 16   4 16 0   c 0  spin=6
+petrolbm.spr   0  16 16 16   4 16 0   c 0  spin=6
+# every other weapon object (animals, ladies, letters, vases …) → banana too; planes, smoke, trails, hits stay hidden
+hairmsl.spr   0  16 16 16   4 16 0   c 0  spin=6
+hcluster.spr  0  16 16 16   4 16 0   c 0  spin=6
+mbbomb.spr    0  16 16 16   4 16 0   c 0  spin=6
+dynamite.spr  0  16 16 16   4 16 0   c 0  spin=6
+sheepwlk.spr  0  16 16 16   4 16 0   c 0  spin=6
+sheepfal.spr  0  16 16 16   4 16 0   c 0  spin=6
+sheepbrn.spr  0  16 16 16   4 16 0   c 0  spin=6
+spsheep1.spr  0  16 16 16   4 16 0   c 0  spin=6
+spsheep2.spr  0  16 16 16   4 16 0   c 0  spin=6
+aquashp1.spr  0  16 16 16   4 16 0   c 0  spin=6
+aquashp2.spr  0  16 16 16   4 16 0   c 0  spin=6
+cowwalk.spr   0  16 16 16   4 16 0   c 0  spin=6
+cowjump.spr   0  16 16 16   4 16 0   c 0  spin=6
+donkey.spr    0  16 16 16   4 16 0   c 0  spin=6
+moledig1.spr  0  16 16 16   4 16 0   c 0  spin=6
+moledig2.spr  0  16 16 16   4 16 0   c 0  spin=6
+moledig3.spr  0  16 16 16   4 16 0   c 0  spin=6
+moledive.spr  0  16 16 16   4 16 0   c 0  spin=6
+molewalk.spr  0  16 16 16   4 16 0   c 0  spin=6
+skunk1.spr    0  16 16 16   4 16 0   c 0  spin=6
+skunk2.spr    0  16 16 16   4 16 0   c 0  spin=6
+woman.spr     0  16 16 16   4 16 0   c 0  spin=6
+sally.spr     0  16 16 16   4 16 0   c 0  spin=6
+lshpwlk.spr   0  16 16 16   4 16 0   c 0  spin=6
+clonewlk.spr  0  16 16 16   4 16 0   c 0  spin=6
+letter1.spr   0  16 16 16   4 16 0   c 0  spin=6
+letter2.spr   0  16 16 16   4 16 0   c 0  spin=6
+pigeonr0.spr  0  16 16 16   4 16 0   c 0  spin=6
+pigeonr1.spr  0  16 16 16   4 16 0   c 0  spin=6
+pigeonr2.spr  0  16 16 16   4 16 0   c 0  spin=6
+pigeonr3.spr  0  16 16 16   4 16 0   c 0  spin=6
+meteor.spr    0  16 16 16   4 16 0   c 0  spin=6
+fireball.spr  0  16 16 16   4 16 0   c 0  spin=6
+carpet1.spr   0  16 16 16   4 16 0   c 0  spin=6
+carpet2.spr   0  16 16 16   4 16 0   c 0  spin=6
+vase.spr      0  16 16 16   4 16 0   c 0  spin=6
+canon.spr     0  16 16 16   4 16 0   c 0  spin=6
+canoff.spr    0  16 16 16   4 16 0   c 0  spin=6
+bible.spr     0  16 16 16   4 16 0   c 0  spin=6
+phone.spr     0  16 16 16   4 16 0   c 0  spin=6
+tamborin.spr  0  16 16 16   4 16 0   c 0  spin=6
+hclustlt.spr  0  16 16 16   4 16 0   c 0  size=67 spin=6
+vasebit1.spr  0  16 16 16   4 16 0   c 0  size=67 spin=6
+vasebit2.spr  0  16 16 16   4 16 0   c 0  size=67 spin=6
+vasebit3.spr  0  16 16 16   4 16 0   c 0  size=67 spin=6
+# explosions: GORILLA.BAS draws red circles → our 41 px rings, block size growing with W:A's circle size
+# (size % of Scale 3: 34 → 1 px blocks ≈ 41 px, 67 → 82, 100 → 123, 134 → 164 px)
+circle25.spr  61  32 41 41   1  0 0   c 0  size=34
+circle50.spr  61  32 41 41   1  0 0   c 0  size=67
+circle75.spr  61  32 41 41   1  0 0   c 0  size=100
+circl100.spr  61  32 41 41   1  0 0   c 0  size=134
+elipse25.spr  61  32 41 41   1  0 0   c 0  size=34
+elipse50.spr  61  32 41 41   1  0 0   c 0  size=67
+elipse75.spr  61  32 41 41   1  0 0   c 0  size=100
+elips100.spr  61  32 41 41   1  0 0   c 0  size=134
+# poison gas: green rings
+gassgrn.spr  224  32 41 41   1  0 0   c 0  size=34
+# fire (napalm, petrol, burning land): blocky monochrome flames, 2 frames
+flame*       128   0  4  5   2  8 0   c 0
+petrol*      128   0  4  5   2  8 0   c 0
+# hidden: W:A's comic bubbles, smoke, trails, crosshair + charge blobs (angle/velocity are text now)
+expow.spr     -1  -1  0  0   1  0 0   c 0
+exbiff.spr    -1  -1  0  0   1  0 0   c 0
+expoot.spr    -1  -1  0  0   1  0 0   c 0
+exfoom.spr    -1  -1  0  0   1  0 0   c 0
+crshair*      -1  -1  0  0   1  0 0   c 0
+blob.spr      -1  -1  0  0   1  0 0   c 0
+exhaust.spr   -1  -1  0  0   1  0 0   c 0
+hexhaust.spr  -1  -1  0  0   1  0 0   c 0
+mexhaust.spr  -1  -1  0  0   1  0 0   c 0
+smklt*        -1  -1  0  0   1  0 0   c 0
+smkdrk*       -1  -1  0  0   1  0 0   c 0

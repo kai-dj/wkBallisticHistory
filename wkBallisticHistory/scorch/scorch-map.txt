@@ -1,0 +1,108 @@
+# wkBallisticHistory look "scorch" – own dome tanks (tools/make_scorch.py); the barrel is drawn by the module at the real aim angle.
+# Format: see worms1/worms1-map.txt (name x y w h frames stepx stepy anchor flip [options]).
+
+[worm]
+# aiming/charging any weapon: the barrel follows the aim (3 bands: level / down / up)
+wbaz*         0   0 16 16   1  0 0   feet 1
+wbz2*         0   0 16 16   1  0 0   feet 1
+wbz3*         0   0 16 16   1  0 0   feet 1
+whgr*         0   0 16 16   1  0 0   feet 1
+wthr*         0   0 16 16   1  0 0   feet 1
+wgrn*         0   0 16 16   1  0 0   feet 1
+wcls*         0   0 16 16   1  0 0   feet 1
+wban*         0   0 16 16   1  0 0   feet 1
+# dying / drowning: tipped over
+wdie*        16   0 16 16   1  0 0   feet 1
+wdrown*      16   0 16 16   1  0 0   feet 1
+?aim          0   0 16 16   1  0 0   feet 1
+?weapon       0   0 16 16   1  0 0   feet 1
+?ghost        0   0 16 16   1  0 0   feet 1
+*             0   0 16 16   1  0 0   feet 1
+
+[object]
+cursor*      64  16 16 16   1  0 0   c 0
+mine*        16  16 16 16   1  0 0   c 0
+oildrum*     32  16 16 16   1  0 0   c 0
+ucrate*      48  16 16 16   1  0 0   c 0
+wcrate*      48  16 16 16   1  0 0   c 0
+ccrate*      48  16 16 16   1  0 0   c 0
+mcrate*      48  16 16 16   1  0 0   c 0
+missile.spr   0  16 16 16   1  0 0   c 0  shot
+hmissil1.spr  0  16 16 16   1  0 0   c 0  shot
+hmissil2.spr  0  16 16 16   1  0 0   c 0  shot
+mortar.spr    0  16 16 16   1  0 0   c 0  shot
+grenade.spr   0  16 16 16   1  0 0   c 0  shot
+cluster.spr   0  16 16 16   1  0 0   c 0  shot
+clustlet.spr  0  16 16 16   1  0 0   c 0  shot
+banana.spr    0  16 16 16   1  0 0   c 0  shot
+sbanana.spr   0  16 16 16   1  0 0   c 0  shot
+airmisl.spr   0  16 16 16   1  0 0   c 0  shot
+hgrenade.spr  0  16 16 16   1  0 0   c 0  shot
+petrolbm.spr  0  16 16 16   1  0 0   c 0  shot
+hairmsl.spr   0  16 16 16   1  0 0   c 0  shot
+hcluster.spr  0  16 16 16   1  0 0   c 0  shot
+mbbomb.spr    0  16 16 16   1  0 0   c 0  shot
+dynamite.spr  0  16 16 16   1  0 0   c 0  shot
+sheepwlk.spr  0  16 16 16   1  0 0   c 0  shot
+sheepfal.spr  0  16 16 16   1  0 0   c 0  shot
+sheepbrn.spr  0  16 16 16   1  0 0   c 0  shot
+spsheep1.spr  0  16 16 16   1  0 0   c 0  shot
+spsheep2.spr  0  16 16 16   1  0 0   c 0  shot
+aquashp1.spr  0  16 16 16   1  0 0   c 0  shot
+aquashp2.spr  0  16 16 16   1  0 0   c 0  shot
+cowwalk.spr   0  16 16 16   1  0 0   c 0  shot
+cowjump.spr   0  16 16 16   1  0 0   c 0  shot
+donkey.spr    0  16 16 16   1  0 0   c 0  shot
+moledig1.spr  0  16 16 16   1  0 0   c 0  shot
+moledig2.spr  0  16 16 16   1  0 0   c 0  shot
+moledig3.spr  0  16 16 16   1  0 0   c 0  shot
+moledive.spr  0  16 16 16   1  0 0   c 0  shot
+molewalk.spr  0  16 16 16   1  0 0   c 0  shot
+skunk1.spr    0  16 16 16   1  0 0   c 0  shot
+skunk2.spr    0  16 16 16   1  0 0   c 0  shot
+woman.spr     0  16 16 16   1  0 0   c 0  shot
+sally.spr     0  16 16 16   1  0 0   c 0  shot
+lshpwlk.spr   0  16 16 16   1  0 0   c 0  shot
+clonewlk.spr  0  16 16 16   1  0 0   c 0  shot
+letter1.spr   0  16 16 16   1  0 0   c 0  shot
+letter2.spr   0  16 16 16   1  0 0   c 0  shot
+pigeonr0.spr  0  16 16 16   1  0 0   c 0  shot
+pigeonr1.spr  0  16 16 16   1  0 0   c 0  shot
+pigeonr2.spr  0  16 16 16   1  0 0   c 0  shot
+pigeonr3.spr  0  16 16 16   1  0 0   c 0  shot
+meteor.spr    0  16 16 16   1  0 0   c 0  shot
+fireball.spr  0  16 16 16   1  0 0   c 0  shot
+carpet1.spr   0  16 16 16   1  0 0   c 0  shot
+carpet2.spr   0  16 16 16   1  0 0   c 0  shot
+vase.spr      0  16 16 16   1  0 0   c 0  shot
+canon.spr     0  16 16 16   1  0 0   c 0  shot
+canoff.spr    0  16 16 16   1  0 0   c 0  shot
+bible.spr     0  16 16 16   1  0 0   c 0  shot
+phone.spr     0  16 16 16   1  0 0   c 0  shot
+tamborin.spr  0  16 16 16   1  0 0   c 0  shot
+hclustlt.spr  0  16 16 16   1  0 0   c 0  shot
+vasebit1.spr  0  16 16 16   1  0 0   c 0  shot
+vasebit2.spr  0  16 16 16   1  0 0   c 0  shot
+vasebit3.spr  0  16 16 16   1  0 0   c 0  shot
+circle25.spr  61  32 41 41   1  0 0   c 0  size=34
+circle50.spr  61  32 41 41   1  0 0   c 0  size=67
+circle75.spr  61  32 41 41   1  0 0   c 0  size=100
+circl100.spr  61  32 41 41   1  0 0   c 0  size=134
+elipse25.spr  61  32 41 41   1  0 0   c 0  size=34
+elipse50.spr  61  32 41 41   1  0 0   c 0  size=67
+elipse75.spr  61  32 41 41   1  0 0   c 0  size=100
+elips100.spr  61  32 41 41   1  0 0   c 0  size=134
+gassgrn.spr  -1  -1  0  0   1  0 0   c 0
+flame*       -1  -1  0  0   1  0 0   c 0
+petrol*      -1  -1  0  0   1  0 0   c 0
+expow.spr    -1  -1  0  0   1  0 0   c 0
+exbiff.spr   -1  -1  0  0   1  0 0   c 0
+expoot.spr   -1  -1  0  0   1  0 0   c 0
+exfoom.spr   -1  -1  0  0   1  0 0   c 0
+crshair*     -1  -1  0  0   1  0 0   c 0
+blob.spr     -1  -1  0  0   1  0 0   c 0
+exhaust.spr  -1  -1  0  0   1  0 0   c 0
+hexhaust.spr -1  -1  0  0   1  0 0   c 0
+mexhaust.spr -1  -1  0  0   1  0 0   c 0
+smklt*       -1  -1  0  0   1  0 0   c 0
+smkdrk*      -1  -1  0  0   1  0 0   c 0

@@ -1,0 +1,133 @@
+# wkBallisticHistory worms1 look, "chimp mode": W:A sprite → cell in w1chimp.bin (own pixel art by tools/make_w1chimp.py,
+# in the style of the 1995 DOS worms – no Worms 1 data). Format: see worms1-map.txt. Bands are stacked: band=0,16.
+[worm]
+wwalk*          0   0 16 16   5 16 0   feet 1
+wbaz*           0  16 16 16   1  0 0   feet 1   aim band=0,16
+wbz2*           0  16 16 16   1  0 0   feet 1   aim band=0,16
+wbz3*           0  16 16 16   1  0 0   feet 1   aim band=0,16
+whgr*           0  16 16 16   1  0 0   feet 1   aim band=0,16
+wshotf*        48  16 16 16   1  0 0   feet 1   aim band=0,16
+wshot*         32  16 16 16   1  0 0   feet 1   aim band=0,16
+wshg*          32  16 16 16   1  0 0   feet 1   aim band=0,16
+wuzif*         48  16 16 16   1  0 0   feet 1   aim band=0,16
+wminif*        48  16 16 16   1  0 0   feet 1   aim band=0,16
+wuzi*          16  16 16 16   1  0 0   feet 1   aim band=0,16
+wmini*         16  16 16 16   1  0 0   feet 1   aim band=0,16
+wbloww*        64  16 16 16   1  0 0   feet 1   aim band=0,16
+wblow*         64  16 16 16   1  0 0   feet 1
+wdrill*        80  48 16 16   1  0 0   feet 1
+wdrl*          80  16 16 16   1  0 0   feet 1
+wthrow*         0  64 16 16   4 16 0   feet 1
+wthr*         144   0 16 16   1  0 0   feet 1
+wgrn*         144   0 16 16   1  0 0   feet 1
+wcls*         144   0 16 16   1  0 0   feet 1
+wban*         144   0 16 16   1  0 0   feet 1
+wdyn*         160   0 16 16   1  0 0   feet 1
+wkam*         128   0 16 16   1  0 0   feet 1
+wbnd*         128   0 16 16   1  0 0   feet 1
+wfirbl*       128   0 16 16   1  0 0   feet 1
+wfirair*      128   0 16 16   1  0 0   feet 1
+wteldsv*       96  96 16 16   3 16 0   feet 1
+wdie*           0  96 16 16   6 16 0   feet 1
+wbackflp*       0  80 16 16   8 16 0   c 1
+wfly*           0  80 16 16   8 16 0   c 1
+wroll*          0  80 16 16   8 16 0   c 1
+wbatrope*       0  80 16 16   8 16 0   c 1
+wbungee*      128  80 16 16   1  0 0   c 1
+wjump*          0   0 16 16   1  0 0   feet 1   # wind-up on the ground: stand (the stretched cell 64,64 froze in mid-air – aik)
+wfall*         80  64 16 16   1  0 0   feet 1
+wslide*        96  64 16 16   1  0 0   feet 1
+wbghead*       96   0 16 16   2 16 0   feet 1
+wdrown*        -1  -1  0  0   1  0 0   c 0
+wfdrown*       -1  -1  0  0   1  0 0   c 0
+?aim            0  16 16 16   1  0 0   feet 1   aim band=0,16 tint=gun
+?weapon        80   0 16 16   1  0 0   feet 1   tint=body
+*              80   0 16 16   1  0 0   feet 1
+
+[object]
+missile.spr     0 112 16 16  16 16 0   c 0
+hmissil*        0 112 16 16  16 16 0   c 0
+mortar.spr      0 112 16 16  16 16 0   c 0
+pigeonr*        0 112 16 16  16 16 0   c 0  tint=all
+arrow.spr       0 112 16 16  16 16 0   c 0  tint=all
+meteor.spr      0 112 16 16  16 16 0   c 0  tint=all
+grenade.spr     0 128  4  4   1  0 0   c 0
+cluster.spr     4 128  4  4   1  0 0   c 0
+clustlet.spr    8 128  2  2   1  0 0   c 0
+hgrenade.spr    0 128  4  4   1  0 0   c 0  tint=all
+bible.spr       0 128  4  4   1  0 0   c 0  tint=all
+hcluster.spr    4 128  4  4   1  0 0   c 0  tint=all
+petrolbm.spr    0 128  4  4   1  0 0   c 0  tint=all
+banana.spr      0 144 16 16   8 16 0   c 0
+sbanana.spr     0 144 16 16   8 16 0   c 0
+fireball.spr  128 144 16 16   4 16 0   c 0
+mineon.spr     16 128  7  3   1  0 0   c 0
+mineoff.spr    16 132  7  3   1  0 0   c 0
+airmisl.spr    80 128  3  2   1  0 0   c 0
+letter*        80 128  3  2   1  0 0   c 0  tint=all
+carpet*        80 128  3  2   1  0 0   c 0  tint=all
+oildrum*       24 128  6  8   1  0 0   c 0
+mbbomb.spr     24 128  6  8   1  0 0   c 0  tint=all
+donkey.spr     24 128  6  8   1  0 0   c 0  tint=all
+vase.spr       24 128  6  8   1  0 0   c 0  tint=all
+sheep*         32 128  7  5   2  8 0   c 1
+spsheep*       32 128  7  5   2  8 0   c 1  tint=all
+aquashp*       32 128  7  5   2  8 0   c 1  tint=all
+skunk*         32 128  7  5   2  8 0   c 1  tint=all
+mole*          32 128  7  5   2  8 0   c 1  tint=all
+cow*           32 128  7  5   2  8 0   c 1  tint=all
+woman.spr      32 128  7  5   2  8 0   c 1  tint=all
+dynamite.spr    0 160 16 16  10 16 0   c 0
+ucrate2.spr    48 128 13 12   1  0 0   c 0
+wcrate2.spr    48 128 13 12   1  0 0   c 0
+mcrate2.spr    64 128 13 12   1  0 0   c 0
+ucrate*        48 128 13 12   1  0 0   c 0
+wcrate*        48 128 13 12   1  0 0   c 0
+mcrate*        64 128 13 12   1  0 0   c 0
+grave1.spr      0 176 16 13   1  0 0   c 0  off=0,-2
+grave2.spr     16 176 16 13   1  0 0   c 0  off=0,-2
+grave3.spr     32 176 16 13   1  0 0   c 0  off=0,-2
+grave4.spr     48 176 16 13   1  0 0   c 0  off=0,-2
+grave5.spr     64 176 16 13   1  0 0   c 0  off=0,-2
+grave6.spr     80 176 16 13   1  0 0   c 0  off=0,-2
+flame*        192 144 16 11   3 16 0   c 0  size=50
+petrol*       192 144 16 11   3 16 0   c 0  size=50
+expow.spr       0 196 24 26   1  0 0   c 0
+exbiff.spr      0 196 24 26   1  0 0   c 0
+expoot.spr     96 176  9  9   1  0 0   c 0
+exfoom.spr    130 176 25 25   1  0 0   c 0
+circle25.spr   96 176  9  9   1  0 0   c 0
+circle50.spr  107 176 21 21   1  0 0   c 0
+circle75.spr  130 176 25 25   1  0 0   c 0
+circl100.spr  157 176 41 41   1  0 0   c 0
+crshair*       88 128  7  7   1  0 0   c 0
+arrowdnr.spr   32 196 15 15   1  0 0   c 0
+arrowdng.spr   48 196 15 15   1  0 0   c 0
+arrowsdr.spr   32 196 15 15   1  0 0   c 0
+arrowsdg.spr   48 196 15 15   1  0 0   c 0
+blob.spr       -1  -1  0  0   1  0 0   c 0
+exhaust.spr    -1  -1  0  0   1  0 0   c 0
+hexhaust.spr   -1  -1  0  0   1  0 0   c 0
+mexhaust.spr   -1  -1  0  0   1  0 0   c 0
+qexhaust.spr   -1  -1  0  0   1  0 0   c 0
+wexhaust.spr   -1  -1  0  0   1  0 0   c 0
+ropecuff.spr   -1  -1  0  0   1  0 0   c 0
+smk*           -1  -1  0  0   1  0 0   c 0
+skdsmoke.spr   -1  -1  0  0   1  0 0   c 0
+elip*          -1  -1  0  0   1  0 0   c 0
+bubble*        -1  -1  0  0   1  0 0   c 0
+spangle*       -1  -1  0  0   1  0 0   c 0
+kamismk.spr    -1  -1  0  0   1  0 0   c 0
+shotcase.spr   -1  -1  0  0   1  0 0   c 0
+uzicase.spr    -1  -1  0  0   1  0 0   c 0
+feather.spr    -1  -1  0  0   1  0 0   c 0
+wormhit*       -1  -1  0  0   1  0 0   c 0
+shothit.spr    -1  -1  0  0   1  0 0   c 0
+uzihit.spr     -1  -1  0  0   1  0 0   c 0
+firehit.spr    -1  -1  0  0   1  0 0   c 0
+basehit.spr    -1  -1  0  0   1  0 0   c 0
+magichit.spr   -1  -1  0  0   1  0 0   c 0
+vasebit*       -1  -1  0  0   1  0 0   c 0
+wjetfly*       -1  -1  0  0   1  0 0   c 0
+wjetflm*       -1  -1  0  0   1  0 0   c 0
+airjet*        -1  -1  0  0   1  0 0   c 0

@@ -1,0 +1,177 @@
+# wkWormsOne – W:A sprite → Worms 1 sheet (worms1.bin, 320 × 818: WORMS 0–783, CROSS = graves 784–809, own crosshair 810–816). First draft by Claude (2026-12-10), guesses
+# marked "?" – to be checked in game and fixed (later with a mapping tool).
+# First match wins: put longer prefixes (wkami) before shorter ones (wkam).
+#
+# name   x y w h   frames stepx stepy   anchor   [flip]
+#   name    W:A sprite file name ("wbaz.spr"); a trailing * = prefix ("crshair*")
+#   x y w h first frame's rectangle in the sheet (pixels); frames = how many, each stepx/stepy further
+#   W:A's frame progress (0..1 over its own frames – for projectiles: the angle) picks one of them
+#   anchor  c = rectangle centre on W:A's position, feet = bottom on the worm's hitbox bottom (worms)
+#   flip    1 = mirror when W:A's sprite faces left (sheet faces right); 2 = sheet faces left; 0 = never
+#   options aim        3 bands (flat / down / up) picked by the worm's aim angle (Worms 1 has only these 3 aim poses)
+#           slope      3 bands picked by the W:A name's trailing d (down) / u (up) – W:A's slope variants
+#           band=dx,dy offset from one band to the next (default 80,0 = 5 cells: Worms 1 rows are flat×5, down×5, up×5)
+#           size=N     block size in % of Scale (something too big in Worms 1 proportions, e.g. dynamite)
+#           rot=N      frame offset: Worms 1 rotation strips start elsewhere (W:A: frame 0 = up, clockwise)
+#           tint=body / tint=gun / tint=all  worm: a small flame under its feet / weapon red / everything red (no Worms 1 counterpart)
+#           align      feet: each cell's lowest worm-body row sits where the standing worm's does (rows that put the worm higher/lower)
+#           off=dx,dy  shift in sheet pixels (e.g. parachute crate: the crate, not the parachute, sits on W:A's spot)
+# Sheet orientation: everything faces right as drawn; flip 1 = mirror when W:A's sprite faces left.
+#
+# Worms 1 rows (16 px each): weapon-holding rows 0–5, 38, 39 are 3 bands × 5 walk frames (measured: weapon 0°, −20°, +37°)
+#
+# [worm]: the worm's body sprite (first sprite of a worm's render); the last line "*" is the fallback.
+# [object]: any other sprite, everywhere. Unmatched sprites are logged ("unmapped …") = work list.
+
+[worm]
+wwalk.spr      0   0 16 16   5 16 0   feet 1
+wwalkd.spr    80   0 16 16   5 16 0   feet 1
+wwalku.spr   160   0 16 16   5 16 0   feet 1
+# weapons in both games: holding pose (row) + aim band; get-out/put-away (…lnk/…bak) show the holding pose
+wbaz*         288  96 16 16   1  0 0   feet 1   aim  band=0,16 off=-7,0   # bazooka aiming: rows 6/7/8 col 18 (measured 0° / −27° / +25°)
+wbz2*         288  96 16 16   1  0 0   feet 1   aim  band=0,16 off=-7,0
+wbz3*         288  96 16 16   1  0 0   feet 1   aim  band=0,16 off=-7,0
+whgr*         288  96 16 16   1  0 0   feet 1   aim  band=0,16 off=-7,0      # ? homing … as bazooka
+wshotf*         0 272 16 16   2 16 0   feet 1   aim  band=0,16   # shotgun shot: rows 17/18/19 = flat/down/up, cols 4–5
+wshotp*        96 272 16 16   9 16 0   feet 1   aim  band=0,16   # shotgun pump: cols 6–14
+wshotg*         0  32 16 16   1  0 0   feet 1   aim      # shotgun – row 2
+wshg*           0  32 16 16   1  0 0   feet 1   aim
+wuzif*          0 640 16 16  20 16 0   feet 1   aim  band=0,16  align   # uzi firing: rows 40/41/42
+wminif*         0 640 16 16  20 16 0   feet 1   aim  band=0,16  align   # ? minigun as uzi
+wuzi*           0 608 16 16   1  0 0   feet 1   aim  align   # uzi – row 38 (small gun, same as the firing rows 40–42)
+wminlnk*        0   0 16 16   1  0 0   feet 1   slope    # mine in hand: Worms 1 shows the plain worm (aik)
+wminbak*        0   0 16 16   1  0 0   feet 1   slope
+wshp*           0   0 16 16   1  0 0   feet 1   slope    # sheep in hand: plain worm
+wair*           0   0 16 16   1  0 0   feet 1   slope    # air strike radio: plain worm (Worms 1 has the strike)
+wteldsv*        0 256 16 16  19 16 0   feet 1            # teleport dissolve – row 16
+wtel*           0   0 16 16   1  0 0   feet 1   slope    # teleport in hand: plain worm (wteldsv above has the sparkle)
+wmini*          0 608 16 16   1  0 0   feet 1   aim  align   # minigun holding = uzi row 38 (aik: firing showed the red uzi, holding the white long gun of row 39)
+wthrow*         0 400 16 16  15 16 0   feet 1   off=0,-3   # the throw itself: Worms 1 tosses the grenade up and kicks it (aik) – row 25 cols 0–14
+wthr*           0 400 16 16   1  0 0   feet 1   off=0,-3   # throwing: row 25 col 0 = worm holding the green grenade (row 25 is the throw itself; Worms 1 has no throw aim poses)
+wgrn*           0 400 16 16   1  0 0   feet 1   off=0,-3   # WRMS.EXE anim #5: dy −3
+wcls*           0 400 16 16   1  0 0   feet 1   off=0,-3   # WRMS.EXE anim #5: dy −3
+wban*           0 400 16 16   1  0 0   feet 1   off=0,-3   # WRMS.EXE anim #5: dy −3
+wbloww*         0  96 16 16  11 16 0   feet 1   slope band=0,16 align   # blowtorch working: rows 6/7/8 cols 0–10
+wblow*          0  64 16 16   1  0 0   feet 1   slope    # blowtorch – row 4
+wdrill.spr     0 160 16 16  15 16 0   feet 1            # drilling – row 10
+wdrl*           0  80 16 16   1  0 0   feet 1   slope    # drill – row 5
+wfist*          0   0 16 16   1  0 0   feet 1   slope align   # W:A: worm shakes its fist after taking damage (aik: bandana pixels) → plain worm
+wbnd*           0  48 16 16   1  0 0   feet 1   slope    # bandana on / off (W:A wbndlnk/wbndbak) – row 3
+wfirbl*         0 432 16 16  12 16 0   feet 1            # dragon ball – row 27 cols 0–11 (red-white bandana; blue balls = cols 12–15)
+wfirair*        0 144 16 16  13 16 0   feet 1            # fire punch in the air – row 9
+wkami*          0 384 16 16  12 16 0   feet 1            # ? kamikaze – row 24
+wkam*           0  48 16 16   1  0 0   feet 1   slope    # ? kamikaze, fire punch … holding – row 3 (red headband)
+wdie*           0 176 16 16  20 16 0   feet 1            # death = self-destruct, rows 11–12 (WRMS.EXE anim table 0x6E1DC #10 = cells 220–244, state 10 "IS AN EX-WORM")
+wdyn*           0   0 16 16   1  0 0   feet 1   slope    # dynamite in hand: plain worm (rows 11/12 are the death, not the dynamite)
+wbackflp*       0 240 16 16  15 16 0   feet 1            # ? backflip – row 15
+wfly*           0 720 16 16  16 16 0   feet 1            # ? flying / rolling – row 45 (worm turned)
+wroll*          0 720 16 16  16 16 0   feet 1
+wbghead*        0 336 16 16  18 16 0   feet 1            # "big head" idle (W:A) = Worms 1's impatient big-eyes animation – row 21 (aik)
+wbungee*       96 704 16 16   1  0 0   c 1   off=3,1    # bungee: hanging head down = row 44 col 6 (WRMS.EXE state 0x42 picks cols 4–11 by swing angle – angle from the rope: later)
+wdrown*        -1  -1  0  0   1  0 0   c 0               # drowning: Worms 1 water is opaque (aik) → hidden
+wfdrown*       -1  -1  0  0   1  0 0   c 0
+wbatrope*       0 720 16 16  16 16 0   c 1               # ninja rope: row 45 = worm turned by the swing angle (WRMS.EXE state 0x39: cell 900 + angle/16 steps) – confirmed
+?aim          288  96 16 16   1  0 0   feet 1   aim  band=0,16 off=-7,0 tint=gun   # aiming a weapon without own entry: bazooka pose, red weapon
+?weapon         0   0 16 16   1  0 0   feet 1   slope align tint=body   # any other weapon/tool animation without own entry: plain worm + flame under its feet
+*              0   0 16 16   1  0 0   feet 1   slope align   # everything else: standing, leaning with the slope
+
+[object]
+missile.spr    0 320 16 16  16 16 0   c 0  rot=4   # bazooka shell, 16 angles – row 20, col 0 = nose left (W:A frame 0 = up)
+hmissil1.spr   0 320 16 16  16 16 0   c 0  rot=4      # homing missile (same shell)
+hmissil2.spr   0 320 16 16  16 16 0   c 0  rot=4
+mortar.spr     0 320 16 16  16 16 0   c 0  rot=4
+grenade.spr  240 310  4  4   1  0 0   c 0      # ? green grenade – row 19 col 15 (thrown in row 25)
+cluster.spr  240 310  4  4   1  0 0   c 0      # ? cluster bomb: as the grenade for now (row 22 cols 0–7 = the mine)
+clustlet.spr 256 304 16 16   1  0 0   c 0      # ? cluster fragments – row 19 col 16
+banana.spr   128 592 16 16   8 16 0   c 0      # banana, 8 turns – row 37
+sbanana.spr  128 592 16 16   8 16 0   c 0
+fireball.spr 192 432 16 16   4 16 0   c 0      # ? dragon ball – row 27 cols 12–15 (blue)
+mineon.spr     1 359  7  3   1  0 0   c 0      # mine – row 22 col 0 (grey-green pill; found pixel-exact in aik's DOSBox screenshots, lying on the map)
+mineoff.spr    1 359  7  3   1  0 0   c 0
+airmisl.spr  128 355  3  2   1  0 0   c 0      # air strike bomb – row 22 col 8 (tiny green 3×2; screenshots: 2×2 green dots falling diagonally)
+oildrum*     257 353  6  8   1  0 0   c 0      # oil drum – row 22 col 16 (grey can, orange dot; ×4 = 24×32 ≈ W:A 24×35)
+sheep*       117 763  7  5  12 16 0   c 2      # sheep (aik: nice, head was the wrong way → flip 2) – row 47 cols 7–18 (bottom sheep)
+dynamite.spr  64 192 16 16  10 16 0   c 0      # lit dynamite, fuse burning (row 12) – aik in Worms 1: about worm-sized
+ucrate2.spr  304  19 13 23   1  0 0   c 0  off=0,-5   # weapon crate on its parachute (W:A's tall crate sprite)
+wcrate2.spr  304  19 13 23   1  0 0   c 0  off=0,-5   # weapon crate (W:A wcrate1/2) – like ucrate (missing: W:A drew its own, aik saw a "scarf")
+mcrate2.spr  240  67 13 23   1  0 0   c 0  off=0,-5   # health crate on its parachute
+ucrate*      304  30 13 12   1  0 0   c 0      # weapon crate
+wcrate*      304  30 13 12   1  0 0   c 0      # weapon crate (W:A wcrate1/2) – like ucrate (missing: W:A drew its own, aik saw a "scarf")
+mcrate*      240  78 13 12   1  0 0   c 0      # health crate
+grave1.spr       0 784 16 13   1  0 0   c 0  off=0,-2      # gravestone 1 (DATA/MARS/CROSS, white)
+grave2.spr      16 784 16 13   1  0 0   c 0  off=0,-2      # gravestone 2 (DATA/MARS/CROSS, white)
+grave3.spr      32 784 16 13   1  0 0   c 0  off=0,-2      # gravestone 3 (DATA/MARS/CROSS, white)
+grave4.spr      48 784 16 13   1  0 0   c 0  off=0,-2      # gravestone 4 (DATA/MARS/CROSS, white)
+grave5.spr      64 784 16 13   1  0 0   c 0  off=0,-2      # gravestone 5 (DATA/MARS/CROSS, white)
+grave6.spr      80 784 16 13   1  0 0   c 0  off=0,-2      # gravestone 6 (DATA/MARS/CROSS, white)
+flame1.spr   160 752 16 11   7 16 0   c 0  size=50   # ? fire – row 47 cols 10–16 (upper 11 rows: sheep below)
+flame2.spr   160 752 16 11   7 16 0   c 0  size=50
+expow.spr      7 558 24 26   1  0 0   c 0      # explosion stars (W:A's FOOM/POW bubbles)
+exbiff.spr     7 558 24 26   1  0 0   c 0
+expoot.spr    38 551 37 41   1  0 0   c 0      # (cut above the "LEFT = PLAY" text in row 37 – was the white dashed line)
+exfoom.spr    81 536 51 56   1  0 0   c 0
+circle25.spr 128 545  9  9   1  0 0   c 0      # white circles (rows 34–36; in Worms 1 maybe the crater shapes)
+circle50.spr 144 545 21 21   1  0 0   c 0
+circle75.spr 168 545 25 25   1  0 0   c 0
+circl100.spr 200 545 41 41   1  0 0   c 0
+crshair*       0 810  7  7   1  0 0   c 0      # crosshair: white plus, open centre (Worms 1 draws it in code – redrawn by us)
+arrowdnr.spr 304 545 15 15   1  0 0   c 0      # "your turn" arrow, red team (Worms 1 has red + green; other teams stay W:A)
+arrowdng.spr 289 545 13 15   1  0 0   c 0      # green team
+blob.spr      -1  -1  0  0   1  0 0   c 0      # W:A's charge indicator: hidden (Worms 1 power bar drawn instead, PowerBar=1)
+exhaust.spr   -1  -1  0  0   1  0 0   c 0      # missile trails: Worms 1 has none (aik, homing missile) → hidden
+hexhaust.spr  -1  -1  0  0   1  0 0   c 0
+mexhaust.spr  -1  -1  0  0   1  0 0   c 0
+petrol-*     160 752 16 11   7 16 0   c 0  size=50   # ? fire from explosions / petrol bomb / napalm: Worms 1 flames (row 47 cols 10–16)
+petrol1.spr  160 752 16 11   7 16 0   c 0  size=50
+petrol2.spr  160 752 16 11   7 16 0   c 0  size=50
+petrol3.spr  160 752 16 11   7 16 0   c 0  size=50
+petrol4.spr  160 752 16 11   7 16 0   c 0  size=50
+petrol5.spr  160 752 16 11   7 16 0   c 0  size=50
+petrol6.spr  160 752 16 11   7 16 0   c 0  size=50
+ropecuff.spr  -1  -1  0  0   1  0 0   c 0      # W:A's rope grip at the worm: Worms 1 has none → hidden
+# ---- objects without own Worms 1 graphics: nearest Worms 1 object, red (tint=all) – round 5 (aik: nothing smooth left)
+letter*      128 355  3  2   1  0 0   c 0  tint=all   # mail strike → air strike bomb, red
+carpet*      128 355  3  2   1  0 0   c 0  tint=all   # carpet bomb → air strike bomb, red
+sheepfal.spr 117 763  7  5  12 16 0   c 2             # sheep strike: falling sheep = Worms 1 sheep
+spsheep*     117 763  7  5  12 16 0   c 2  tint=all   # super sheep → sheep, red
+aquashp*     117 763  7  5  12 16 0   c 2  tint=all   # aqua sheep → sheep, red
+skunk*       117 763  7  5  12 16 0   c 2  tint=all   # skunk → sheep, red
+mole*        117 763  7  5  12 16 0   c 2  tint=all   # mole → sheep, red
+cow*         117 763  7  5  12 16 0   c 2  tint=all   # mad cows → sheep, red
+woman.spr    117 763  7  5  12 16 0   c 2  tint=all   # old woman → sheep, red
+pigeonr*       0 320 16 16  16 16 0   c 0  rot=4 tint=all   # homing pigeon → bazooka shell, red
+arrow.spr      0 320 16 16  16 16 0   c 0  rot=4 tint=all   # longbow arrow → bazooka shell, red
+meteor.spr     0 320 16 16  16 16 0   c 0  rot=4 tint=all   # armageddon meteor → shell, red
+hgrenade.spr 240 310  4  4   1  0 0   c 0  tint=all   # holy hand grenade → grenade, red
+bible.spr    240 310  4  4   1  0 0   c 0  tint=all
+hcluster.spr 240 310  4  4   1  0 0   c 0  tint=all
+petrolbm.spr 240 310  4  4   1  0 0   c 0  tint=all   # petrol bomb → grenade, red
+mbbomb.spr   257 353  6  8   1  0 0   c 0  tint=all   # MB bomb → oil drum, red
+donkey.spr   257 353  6  8   1  0 0   c 0  tint=all   # concrete donkey → oil drum, red
+vase.spr     257 353  6  8   1  0 0   c 0  tint=all   # ming vase → oil drum, red
+#cursor*      258 560 13 13   1  0 0   c 0             # off for 0.1.0: W:A flips the pointer for the air strike direction, target is opposite the Worms 1 arrow (aik) – yellow arrow row 35 col 16
+arrowsdr.spr 304 545 15 15   1  0 0   c 0             # "select worm" arrows: like the turn arrows
+arrowsdg.spr 289 545 13 15   1  0 0   c 0
+# ---- particles without a Worms 1 counterpart: hidden (aik: "all particle effects we find no Worms 1 match for: away")
+smk*          -1  -1  0  0   1  0 0   c 0      # smoke puffs (the rising "comic bubbles" with fire)
+skdsmoke.spr  -1  -1  0  0   1  0 0   c 0
+elip*         -1  -1  0  0   1  0 0   c 0      # shock wave ellipses
+bubble*       -1  -1  0  0   1  0 0   c 0      # underwater bubbles
+spangle*      -1  -1  0  0   1  0 0   c 0      # team-coloured sparkles
+kamismk.spr   -1  -1  0  0   1  0 0   c 0
+qexhaust.spr  -1  -1  0  0   1  0 0   c 0
+wexhaust.spr  -1  -1  0  0   1  0 0   c 0
+shotcase.spr  -1  -1  0  0   1  0 0   c 0      # shell casings
+uzicase.spr   -1  -1  0  0   1  0 0   c 0
+feather.spr   -1  -1  0  0   1  0 0   c 0
+wormhit*      -1  -1  0  0   1  0 0   c 0
+shothit.spr   -1  -1  0  0   1  0 0   c 0
+uzihit.spr    -1  -1  0  0   1  0 0   c 0
+firehit.spr   -1  -1  0  0   1  0 0   c 0
+basehit.spr   -1  -1  0  0   1  0 0   c 0
+magichit.spr  -1  -1  0  0   1  0 0   c 0
+vasebit*      -1  -1  0  0   1  0 0   c 0
+
+wjetfly*      -1  -1  0  0   1  0 0   c 0      # W:A draws the worm with the jetpack as an extra next to the (red) worm sprite (aik: seen behind the red worm)
+wjetflm*      -1  -1  0  0   1  0 0   c 0      # jetpack flames at the worm: Worms 1 has no jetpack (aik: smooth W:A look behind the red worm)
+airjet*       -1  -1  0  0   1  0 0   c 0      # jetpack exhaust particles

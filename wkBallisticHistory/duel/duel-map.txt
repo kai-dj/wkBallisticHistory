@@ -1,0 +1,108 @@
+# wkBallisticHistory look "duel" – own cannons (tools/make_duel.py), in the style of a 1983 console artillery duel.
+# Format: see worms1/worms1-map.txt (name x y w h frames stepx stepy anchor flip [options]).
+
+[worm]
+# aiming/charging any weapon: the barrel follows the aim (3 bands: level / down / up)
+wbaz*         0   0 16 16   1  0 0   feet 1   aim band=16,0
+wbz2*         0   0 16 16   1  0 0   feet 1   aim band=16,0
+wbz3*         0   0 16 16   1  0 0   feet 1   aim band=16,0
+whgr*         0   0 16 16   1  0 0   feet 1   aim band=16,0
+wthr*         0   0 16 16   1  0 0   feet 1   aim band=16,0
+wgrn*         0   0 16 16   1  0 0   feet 1   aim band=16,0
+wcls*         0   0 16 16   1  0 0   feet 1   aim band=16,0
+wban*         0   0 16 16   1  0 0   feet 1   aim band=16,0
+# dying / drowning: tipped over
+wdie*        64   0 16 16   1  0 0   feet 1
+wdrown*      64   0 16 16   1  0 0   feet 1
+?aim          0   0 16 16   1  0 0   feet 1   aim band=16,0
+?weapon      48   0 16 16   1  0 0   feet 1
+?ghost       48   0 16 16   1  0 0   feet 1
+*            48   0 16 16   1  0 0   feet 1
+
+[object]
+cursor*      64  16 16 16   1  0 0   c 0
+mine*        16  16 16 16   1  0 0   c 0
+oildrum*     32  16 16 16   1  0 0   c 0
+ucrate*      48  16 16 16   1  0 0   c 0
+wcrate*      48  16 16 16   1  0 0   c 0
+ccrate*      48  16 16 16   1  0 0   c 0
+mcrate*      48  16 16 16   1  0 0   c 0
+missile.spr   0  16 16 16   1  0 0   c 0
+hmissil1.spr  0  16 16 16   1  0 0   c 0
+hmissil2.spr  0  16 16 16   1  0 0   c 0
+mortar.spr    0  16 16 16   1  0 0   c 0
+grenade.spr   0  16 16 16   1  0 0   c 0
+cluster.spr   0  16 16 16   1  0 0   c 0
+clustlet.spr  0  16 16 16   1  0 0   c 0
+banana.spr    0  16 16 16   1  0 0   c 0
+sbanana.spr   0  16 16 16   1  0 0   c 0
+airmisl.spr   0  16 16 16   1  0 0   c 0
+hgrenade.spr  0  16 16 16   1  0 0   c 0
+petrolbm.spr  0  16 16 16   1  0 0   c 0
+hairmsl.spr   0  16 16 16   1  0 0   c 0
+hcluster.spr  0  16 16 16   1  0 0   c 0
+mbbomb.spr    0  16 16 16   1  0 0   c 0
+dynamite.spr  0  16 16 16   1  0 0   c 0
+sheepwlk.spr  0  16 16 16   1  0 0   c 0
+sheepfal.spr  0  16 16 16   1  0 0   c 0
+sheepbrn.spr  0  16 16 16   1  0 0   c 0
+spsheep1.spr  0  16 16 16   1  0 0   c 0
+spsheep2.spr  0  16 16 16   1  0 0   c 0
+aquashp1.spr  0  16 16 16   1  0 0   c 0
+aquashp2.spr  0  16 16 16   1  0 0   c 0
+cowwalk.spr   0  16 16 16   1  0 0   c 0
+cowjump.spr   0  16 16 16   1  0 0   c 0
+donkey.spr    0  16 16 16   1  0 0   c 0
+moledig1.spr  0  16 16 16   1  0 0   c 0
+moledig2.spr  0  16 16 16   1  0 0   c 0
+moledig3.spr  0  16 16 16   1  0 0   c 0
+moledive.spr  0  16 16 16   1  0 0   c 0
+molewalk.spr  0  16 16 16   1  0 0   c 0
+skunk1.spr    0  16 16 16   1  0 0   c 0
+skunk2.spr    0  16 16 16   1  0 0   c 0
+woman.spr     0  16 16 16   1  0 0   c 0
+sally.spr     0  16 16 16   1  0 0   c 0
+lshpwlk.spr   0  16 16 16   1  0 0   c 0
+clonewlk.spr  0  16 16 16   1  0 0   c 0
+letter1.spr   0  16 16 16   1  0 0   c 0
+letter2.spr   0  16 16 16   1  0 0   c 0
+pigeonr0.spr  0  16 16 16   1  0 0   c 0
+pigeonr1.spr  0  16 16 16   1  0 0   c 0
+pigeonr2.spr  0  16 16 16   1  0 0   c 0
+pigeonr3.spr  0  16 16 16   1  0 0   c 0
+meteor.spr    0  16 16 16   1  0 0   c 0
+fireball.spr  0  16 16 16   1  0 0   c 0
+carpet1.spr   0  16 16 16   1  0 0   c 0
+carpet2.spr   0  16 16 16   1  0 0   c 0
+vase.spr      0  16 16 16   1  0 0   c 0
+canon.spr     0  16 16 16   1  0 0   c 0
+canoff.spr    0  16 16 16   1  0 0   c 0
+bible.spr     0  16 16 16   1  0 0   c 0
+phone.spr     0  16 16 16   1  0 0   c 0
+tamborin.spr  0  16 16 16   1  0 0   c 0
+hclustlt.spr  0  16 16 16   1  0 0   c 0
+vasebit1.spr  0  16 16 16   1  0 0   c 0
+vasebit2.spr  0  16 16 16   1  0 0   c 0
+vasebit3.spr  0  16 16 16   1  0 0   c 0
+circle25.spr  61  32 41 41   1  0 0   c 0  size=34
+circle50.spr  61  32 41 41   1  0 0   c 0  size=67
+circle75.spr  61  32 41 41   1  0 0   c 0  size=100
+circl100.spr  61  32 41 41   1  0 0   c 0  size=134
+elipse25.spr  61  32 41 41   1  0 0   c 0  size=34
+elipse50.spr  61  32 41 41   1  0 0   c 0  size=67
+elipse75.spr  61  32 41 41   1  0 0   c 0  size=100
+elips100.spr  61  32 41 41   1  0 0   c 0  size=134
+gassgrn.spr  -1  -1  0  0   1  0 0   c 0
+flame*       -1  -1  0  0   1  0 0   c 0
+petrol*      -1  -1  0  0   1  0 0   c 0
+expow.spr    -1  -1  0  0   1  0 0   c 0
+exbiff.spr   -1  -1  0  0   1  0 0   c 0
+expoot.spr   -1  -1  0  0   1  0 0   c 0
+exfoom.spr   -1  -1  0  0   1  0 0   c 0
+crshair*     -1  -1  0  0   1  0 0   c 0
+blob.spr     -1  -1  0  0   1  0 0   c 0
+exhaust.spr  -1  -1  0  0   1  0 0   c 0
+hexhaust.spr -1  -1  0  0   1  0 0   c 0
+mexhaust.spr -1  -1  0  0   1  0 0   c 0
+smklt*       -1  -1  0  0   1  0 0   c 0
+smkdrk*      -1  -1  0  0   1  0 0   c 0
