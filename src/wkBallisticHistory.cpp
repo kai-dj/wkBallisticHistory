@@ -21,6 +21,11 @@
 #include <cstring>
 #include <string>
 #include "MinHook.h"
+#include "wk/announce.h"
+#include "wk/ini.h"
+#include "wk/log.h"
+#include "wk/mem.h"
+#include "wk/scan.h"
 #include <map>
 #include <algorithm>
 #include <climits>
@@ -30,6 +35,8 @@
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
+using wk::logf;
+using wk::readable;
 // ---------------------------------------------------------------- looks
 enum Look { LOOK_WORMS1, LOOK_GORILLA, LOOK_OSC, LOOK_GUNNER, LOOK_DUEL, LOOK_SCORCH, LOOK_OFF, LOOK_COUNT };
 static const struct LookInfo { const char *key, *title, *like; } LOOKS[LOOK_COUNT] = {
@@ -49,18 +56,8 @@ static void scorchStars(void *q);         // scorch look (see "SCORCH" below)
 static void scorchTrailsDraw();               // W:A's wind bar: chevron length in px (− = left), from hudBlit
 static int g_look = LOOK_GORILLA;
 static bool g_osc = false;               // g_look == LOOK_OSC (checked in hot paths)
-#include <string>
 
 // ---------------------------------------------------------------- settings & log
-static FILE *g_log = nullptr;
-static void logf(const char *fmt, ...) {
-    if (!g_log) return;
-    va_list ap;
-    va_start(ap, fmt);
-    vfprintf(g_log, fmt, ap);
-    va_end(ap);
-    fflush(g_log);
-}
 
 extern "C" {
 DWORD g_waveSprite = 0x26C;      // sprite id (low 16 bits) of the water waves
@@ -275,22 +272,11 @@ _callDrawLocal:                         # cdecl (scene, y, layer, x, sprite, fra
 )");
 
 // ---------------------------------------------------------------- pattern search
-static BYTE *g_base = nullptr;
+static const BYTE *g_base = nullptr;
 static DWORD g_size = 0;
 
-static BYTE *find(const char *name, const BYTE *pat, const char *mask, BYTE *from = nullptr) {
-    size_t n = strlen(mask);
-    BYTE *p = from ? from : g_base;
-    for (; p + n < g_base + g_size; p++) {
-        size_t k = 0;
-        while (k < n && (mask[k] == '?' || p[k] == pat[k])) k++;
-        if (k == n) {
-            logf("pattern %-16s at 0x%08lX\n", name, (DWORD)p);
-            return p;
-        }
-    }
-    logf("pattern %-16s NOT FOUND\n", name);
-    return nullptr;
+static inline BYTE *find(const char *name, const BYTE *pat, const char *mask, const BYTE *from = nullptr) {
+    return wk::scanPatternPtr(name, pat, mask, from);
 }
 
 // ---------------------------------------------------------------- install
@@ -335,7 +321,6 @@ static DWORD __fastcall hookLoadSprite(DWORD display, DWORD edx, int palette, in
 // Water/terrain sprites come through a second loader (wkTerrainSync: LoadSpriteFromTerrain,
 // __thiscall(display, palette, id, vfs, fileName), ret 0x10).
 static bool endsWith(const char *s, const char *suffix);
-static size_t readable(const BYTE *p, size_t n);
 typedef DWORD(__fastcall *LoadTerrainSprite_t)(DWORD, DWORD, int, int, int, const char *);
 static LoadTerrainSprite_t origLoadTerrainSprite = nullptr;
 static DWORD __fastcall hookLoadTerrainSprite(DWORD display, DWORD edx, int palette, int id, int vfs, const char *fileName) {
@@ -349,13 +334,6 @@ static DWORD __fastcall hookLoadTerrainSprite(DWORD display, DWORD edx, int pale
     g_loadingFile = prev;
     logf("terrain sprite %s → id %d (0x%X)\n", fileName ? fileName : "(null)", id, id);
     return ok;
-}
-
-static size_t readable(const BYTE *p, size_t n) {
-    MEMORY_BASIC_INFORMATION m;
-    if (!VirtualQuery(p, &m, sizeof m) || m.State != MEM_COMMIT || (m.Protect & (PAGE_NOACCESS | PAGE_GUARD))) return 0;
-    size_t left = (const BYTE *)m.BaseAddress + m.RegionSize - p;
-    return left < n ? left : n;
 }
 
 static bool endsWith(const char *s, const char *suffix) {
@@ -2538,6 +2516,7 @@ static int __fastcall hookWormMessage(BYTE *self, DWORD edx, void *sender, int t
         BYTE *dd = *(BYTE **)(self + 0x2C); DWORD now = GetTickCount();
         if (dd && (dd != lastDD || now - lastTick > 3000)) { lastDD = dd; newMatch(dd); }
         lastTick = now;
+        wk::announceRenderTick();
     }
     if (type == 3 && g_maxDetail >= 0) {   // detail level = DDGame+0x764C; the detail key adds ±1 – clamp every render
         BYTE *dd = *(BYTE **)(self + 0x2C);
@@ -2584,91 +2563,30 @@ static void installResearch() {
         logf("research: object log on (CTaskWorm::Message 0x%08lX)\n", vtable[2]);
 }
 
-// ---------------------------------------------------------------- lobby announcement (always on)
-// wkMinimal shows things the normal graphics hide – in an online game
-// that is an unfair advantage. So it tells the game room, every time: when you enter a game lobby (host or
-// client, also the lobby after a game) and, as host, when a new player joins. Only the game room hears it
-// ("greentext", like wkTerrainSync's "is using" line) – never the WormNET channels.
-// If the lobby functions are not found, the whole module stays off (see DllMain).
-// This is a deliberate design decision, not an optional feature: please do not remove, weaken or hide the
-// announcement (the author's explicit wish; see the fairness note at the top of this file and the README).
-// Function patterns from wkTerrainSync / wkRealTime (WTFPL, see THIRD_PARTY.md); the leading bytes are
-// wildcards because other WormKits may have hooked the same functions (a jmp in the first bytes).
-typedef void(__fastcall *SendGreentext_t)(const char *msg, void *edx, void *screen, int a3, int a4);
-typedef int(__stdcall *Ctor2_t)(int a1, int a2);
-typedef int(__stdcall *Ctor4_t)(DWORD a1, unsigned a2, char a3, int a4);
-typedef int(__stdcall *Ctor1_t)(DWORD a1);
-typedef int(__stdcall *Display_t)(int chat, char *msg);
-typedef int(__fastcall *HostPacket_t)(DWORD self, DWORD edx, int slot, unsigned char *packet, size_t size);
-static SendGreentext_t g_sendGreentext = nullptr;
-static const char *g_nick = nullptr;        // own nickname (address read from the greentext function)
-static Ctor2_t origHostScreen = nullptr, origClientScreen = nullptr;
-static Ctor4_t origHostEndScreen = nullptr;
-static Ctor1_t origClientEndScreen = nullptr;
-static Display_t origDisplay = nullptr;
-static HostPacket_t origHostPacket = nullptr;
-static DWORD g_lobby = 0;                   // current game-lobby screen (host or client)
-static bool g_announce = false;             // say it at the next chat line of that screen
-static DWORD g_seenSlots = 0;               // host: player slots that already got the announcement
-
+// ---------------------------------------------------------------- lobby & in-game announcement (wkCommon)
 static bool g_inLobby = false, g_byoNoteLobby = false;
-static DWORD g_lastGameInput = 0;           // GetTickCount of the last game input (ProcessInput runs every frame of a match)
+static DWORD g_lastGameInput = 0;           // GetTickCount of the last game input
 static void ensureKeyHook();
 static void lookPrint(const char *msg);
 static void byoNote(bool lobby);
-static void lobbyEntered(DWORD screen) { g_lobby = screen; g_announce = true; g_seenSlots = 0; g_inLobby = true; g_byoNoteLobby = true; ensureKeyHook(); }
-static int __stdcall hookHostScreen(int a1, int a2) { int r = origHostScreen(a1, a2); lobbyEntered(a1); return r; }
-static int __stdcall hookClientScreen(int a1, int a2) { int r = origClientScreen(a1, a2); lobbyEntered(a1); return r; }
-static int __stdcall hookHostEndScreen(DWORD a1, unsigned a2, char a3, int a4) {
-    int r = origHostEndScreen(a1, a2, a3, a4); lobbyEntered(a1); return r; }
-static int __stdcall hookClientEndScreen(DWORD a1) { int r = origClientEndScreen(a1); lobbyEntered(a1); return r; }
 
-// Host: the first packet from a player slot = somebody new in the room → announce again.
-static int __fastcall hookHostPacket(DWORD self, DWORD edx, int slot, unsigned char *packet, size_t size) {
-    if (slot >= 0 && slot < 32 && !(g_seenSlots & 1u << slot)) { g_seenSlots |= 1u << slot; g_announce = true; }
-    return origHostPacket(self, edx, slot, packet, size);
-}
-
-// Every chat line of a lobby passes here (chat = screen + 0x10318). The first line after entering the room
-// (or after a join) means the room is live → send the greentext. Sending shows a line too → flag first.
-static int __stdcall hookDisplay(int chat, char *msg) {
-    int r = origDisplay(chat, msg);
-    if (g_announce && g_lobby && (DWORD)chat == g_lobby + 0x10318) {
-        g_announce = false;
-        char line[256];
-        snprintf(line, sizeof line, "%s is using wkBallisticHistory: a fun WormKit that draws W:A like %s – "
-                 "what you see is not the exact hitbox. Not for fair games!", g_nick ? g_nick : "Someone", LOOKS[g_look].like);
-        logf("lobby: announced in room 0x%08lX\n", g_lobby);
-        g_sendGreentext(line, nullptr, (void *)g_lobby, 0, 0);
-    }
-    if (g_byoNoteLobby && g_lobby && (DWORD)chat == g_lobby + 0x10318) { g_byoNoteLobby = false; byoNote(true); }
-    return r;
-}
-
-static bool installAnnounce() {
-    struct P { const char *name; const char *pat; const char *mask; BYTE *at; };
-    P p[] = {
-        {"LobbySendGreentext", "\x6A\xFF\x68\x00\x00\x00\x00\x64\xA1\x00\x00\x00\x00\x50\x64\x89\x25\x00\x00\x00\x00\x51\x56\x57\x8B\xF1\x68\x00\x00\x00\x00\x8D\x4C\x24\x0C\xE8\x00\x00\x00\x00\x80\x7C\x24\x00\x00", "???????xx????xxxx????xxxxxx????xxxxx????xxx??"},
-        {"LobbyDisplayMessage", "\x55\x8B\xEC\x83\xE4\xF8\x64\xA1\x00\x00\x00\x00\x6A\xFF\x68\x00\x00\x00\x00\x50\x64\x89\x25\x00\x00\x00\x00\x83\xEC\x30\x53\x56\x57\xE8\x00\x00\x00\x00\x33\xC9\x85\xC0\x0F\x95\xC1\x85\xC9\x75\x0A\x68\x00\x00\x00\x00\xE8\x00\x00\x00\x00", "??????xx????xxx????xxxx????xxxxxxx????xxxxxxxxxxxx????x????"},
-        {"LobbyHostScreen", "\x6A\xFF\x68\x00\x00\x00\x00\x64\xA1\x00\x00\x00\x00\x50\x64\x89\x25\x00\x00\x00\x00\x83\xEC\x5C\x53\x8B\x5C\x24\x74\x55\x8B\x6C\x24\x74\x57\x8D\xBD\x00\x00\x00\x00\x57\x53\x68\x00\x00\x00\x00", "???????xx????xxxx????xxxxxxxxxxxxxxxx????xxx????"},
-        {"LobbyHostEndScreen", "\x64\xA1\x00\x00\x00\x00\x6A\xFF\x68\x00\x00\x00\x00\x50\x8B\x44\x24\x14\x64\x89\x25\x00\x00\x00\x00\x53\x8B\x5C\x24\x1C\x56\x57\x8B\x7C\x24\x1C\x53\x50\x57\xE8\x00\x00\x00\x00\x6A\x01\x8D\x8F\x00\x00\x00\x00\xC7\x44\x24\x00\x00\x00\x00\x00\x51", "??????xxx????xxxxxxxx????xxxxxxxxxxxxxxx????xxxx????xxx?????x"},
-        {"LobbyClientScreen", "\x6A\xFF\x68\x00\x00\x00\x00\x64\xA1\x00\x00\x00\x00\x50\x64\x89\x25\x00\x00\x00\x00\x83\xEC\x5C\x53\x8B\x5C\x24\x74\x55\x8B\x6C\x24\x74\x56\x57\x53\x55\xB9\x00\x00\x00\x00", "???????xx????xxxx????xxxxxxxxxxxxxxxxxx????"},
-        {"LobbyClientEndScreen", "\x64\xA1\x00\x00\x00\x00\x6A\xFF\x68\x00\x00\x00\x00\x50\x64\x89\x25\x00\x00\x00\x00\x53\x56\x57\x8B\x7C\x24\x1C\x6A\x01\x57\xB9\x00\x00\x00\x00\xE8\x00\x00\x00\x00\x8D\x87\x00\x00\x00\x00\x50\x33\xDB\x68\x00\x00\x00\x00\x53", "??????xxx????xxxx????xxxxxxxxxxx????x????xx????xxxx????x"},
-        {"HostLobbyPacket", "\x83\xEC\x10\x8B\x44\x24\x1C\x83\xF8\x02\x53\x8B\xD9\x89\x5C\x24\x04\x0F\x82\x00\x00\x00\x00\x55\x8B\x6C\x24\x20\x0F\xB7\x4D\x00\x85\xC9\x56\x57\x0F\x84\x00\x00\x00\x00\x83\xF9\x10\x0F\x84\x00\x00\x00\x00\x83\xF9\x1A\x74\x18", "???????xxxxxxxxxxxx????xxxxxxxxxxxxxxx????xxxxx????xxxxx"},
-    };
-    for (auto &x : p)
-        if (!(x.at = find(x.name, (const BYTE *)x.pat, x.mask))) return false;
-    g_sendGreentext = (SendGreentext_t)p[0].at;
-    g_nick = *(const char **)(p[0].at + 0x4D);
-    void *hooks[][2] = {{p[1].at, (void *)&hookDisplay}, {p[2].at, (void *)&hookHostScreen},
-                        {p[3].at, (void *)&hookHostEndScreen}, {p[4].at, (void *)&hookClientScreen},
-                        {p[5].at, (void *)&hookClientEndScreen}, {p[6].at, (void *)&hookHostPacket}};
-    void **origs[] = {(void **)&origDisplay, (void **)&origHostScreen, (void **)&origHostEndScreen,
-                      (void **)&origClientScreen, (void **)&origClientEndScreen, (void **)&origHostPacket};
-    for (int i = 0; i < 6; i++)
-        if (MH_CreateHook(hooks[i][0], hooks[i][1], origs[i]) != MH_OK || MH_EnableHook(hooks[i][0]) != MH_OK) return false;
-    logf("lobby announcement active\n");
+static bool bhFormatLobby(char *buf, size_t cap, const char *nick, void *) {
+    snprintf(buf, cap, "%s is using wkBallisticHistory: a fun WormKit that draws W:A like %s – "
+             "what you see is not the exact hitbox. Not for fair games!", nick, LOOKS[g_look].like);
     return true;
+}
+static bool bhFormatGame(char *buf, size_t cap, void *) {
+    snprintf(buf, cap, "[wkBallisticHistory] I'm using a fun WormKit that draws W:A like %s – "
+             "what I see is not the exact hitbox. Not for fair games!", LOOKS[g_look].like);
+    return true;
+}
+static void bhLobbyEntered(DWORD, void *) { g_inLobby = true; g_byoNoteLobby = true; ensureKeyHook(); }
+static void bhLobbyDisplay(DWORD, void *) { if (g_byoNoteLobby) { g_byoNoteLobby = false; byoNote(true); } }
+static void bhGameTick(BYTE *runtime, BYTE *, int, void *) {
+    g_runtime = runtime; g_inLobby = false; g_lastGameInput = GetTickCount();
+}
+static void bhBeforeGameAnnounce(BYTE *, BYTE *, int, void *) {
+    if (g_wormMode == 2) byoNote(false);
 }
 
 // ---------------------------------------------------------------- lobby command /look
@@ -2684,10 +2602,7 @@ static void loadLook(int look);
 typedef int(__fastcall *Commands_t)(void *self, void *edx, char **command, char **args);
 static Commands_t origHostCommands = nullptr, origClientCommands = nullptr;
 static void lookPrint(const char *msg) {
-    logf("lobby: %s\n", msg);
-    if (!origDisplay || !g_lobby) return;
-    char line[300]; snprintf(line, sizeof line, "SYS:wkBallisticHistory:ALL:wkBallisticHistory: %s", msg);
-    origDisplay((int)(g_lobby + 0x10318), line);
+    wk::announceLobbyPrint("wkBallisticHistory", msg);
 }
 static bool lookCommand(char **command, char **args) {
     if (!command || !command[0] || _stricmp(command[0], "look")) return false;
@@ -2832,9 +2747,10 @@ static LRESULT CALLBACK keyHookProc(int code, WPARAM wp, LPARAM lp) {
         if ((m->message == WM_KEYDOWN || m->message == WM_SYSKEYDOWN) && (int)m->wParam == g_swVk && !(m->lParam & 0x40000000)
             && (GetKeyState(VK_CONTROL) < 0) == g_swCtrl && (GetKeyState(VK_SHIFT) < 0) == g_swShift && (GetKeyState(VK_MENU) < 0) == g_swAlt) {
             // In a lobby = no game input for half a second (the flag alone missed the 2nd end lobby once, 2026-12-11)
-            bool lobby = g_lobby && GetTickCount() - g_lastGameInput > 500;
+            DWORD lobbyScreen = wk::announceLobbyScreen();
+            bool lobby = lobbyScreen && GetTickCount() - g_lastGameInput > 500;
             logf("lobby key: %s (lobby %08lX, flag %d, last input %lu ms ago)\n", lobby ? "cycle" : "ignored – a match runs",
-                 g_lobby, (int)g_inLobby, GetTickCount() - g_lastGameInput);
+                 lobbyScreen, (int)g_inLobby, GetTickCount() - g_lastGameInput);
             if (lobby) { g_inLobby = true; lobbyCycle(); }
         }
     }
@@ -2875,103 +2791,10 @@ static void pollGameKeyTick() {                       // many calls per frame �
     if (g_wormMode != 2 || g_inLobby || now - last < 15) return;
     last = now; pollGameKey();
 }
-typedef void(__stdcall *GameInput_t)(BYTE *runtime, void *queue);
-static GameInput_t origGameInput = nullptr;
-static BYTE *g_taskMessageSend = nullptr;
-
-static void queueMessage(void *queue, DWORD type, void *data, DWORD size) {
-    // operands: %0 = EAX queue, %1 = ECX size (both changed by the call), %2 type, %3 data, %4 function.
-    // Stack order like the game's own call at 0x52BCA2: push data, push type; the callee pops both (ret 8).
-    asm volatile("push %3\n\tpush %2\n\tcall *%4"
-                 : "+a"(queue), "+c"(size) : "r"(type), "r"(data), "r"(g_taskMessageSend) : "edx", "memory", "cc");
-}
-
-static void announceTick(BYTE *runtime, void *queue);
-static void __stdcall hookGameInput(BYTE *runtime, void *queue) {
-    origGameInput(runtime, queue);
-    announceTick(runtime, queue);
-}
-// ProcessInput (0x5305E0, 3.8.1; EAX = GameRuntime, no stack arguments – WormForge PROCESS_INPUT): runs every frame
-// right before W:A collects the local input. process_chat (0x52C140, hooked above) runs only while the chat is being
-// used – the announcement came at frame 10189 in one game, never in a short one (2026-12-11). WormForge posts its
-// match-chat line from here too. Chat queue = [runtime+0x28].
-extern "C" void __cdecl onProcessInput(BYTE *runtime) {
-    if (!runtime || readable(runtime + 0x28, 4) < 4) return;
-    announceTick(runtime, *(void **)(runtime + 0x28));
-}
-extern "C" void hookProcessInput();
-extern "C" void *g_origProcessInput;
-void *g_origProcessInput = nullptr;
-asm(R"(
-.intel_syntax noprefix
-.globl _hookProcessInput
-_hookProcessInput:
-    pushfd
-    pushad
-    push eax
-    call _onProcessInput
-    add  esp, 4
-    popad
-    popfd
-    jmp  dword ptr [_g_origProcessInput]
-.att_syntax
-)");
-static void announceTick(BYTE *runtime, void *queue) {
-    g_runtime = runtime; g_inLobby = false; g_lastGameInput = GetTickCount();
-    static BYTE *world0 = nullptr;
-    static int lastFrame = 0;
-    static bool done = false;
-    BYTE *world = readable(runtime + 0x488, 4) >= 4 ? *(BYTE **)(runtime + 0x488) : nullptr;
-    {   static int n = 0; if (n < 3) { n++; logf("game input: runtime %p world %p readable %u queue %p\n", runtime, world,
-            world ? (unsigned)readable(world, 0x7EF4) : 0u, queue); } }
-    if (!world || readable(world, 0x7EF4) < 0x7EF4 || !queue) return;
-    int frame = *(int *)(world + 0x5CC);
-    if (world != world0 || frame < lastFrame) {   // a new game (or a new replay)
-        world0 = world; done = false;
-        logf("game: started (frame %d, recorded frame %d)\n", frame, *(int *)(world + 0x7EF0));
-    }
-    lastFrame = frame;
-    // Send after a second of the match (frame 50, like WormForge), once every machine is in it.
-    if (done || frame < 50) return;
-    done = true;
-    if (g_wormMode == 2) byoNote(false);
-    if (*(int *)(world + 0x7EF0) < 0) { logf("game: replay playback – no announcement\n"); return; }
-    BYTE *info = *(BYTE **)(world + 0x24);
-    int me = info && readable(info + 0xD9DC, 1) ? *(signed char *)(info + 0xD9DC) : 0;
-    struct { int from, from2, to; char text[284]; } msg = {me, me, -1, ""};
-    static_assert(sizeof msg == 0x128, "chat message size");
-    snprintf(msg.text, sizeof msg.text, "[wkBallisticHistory] I'm using a fun WormKit that draws W:A like %s – "
-             "what I see is not the exact hitbox. Not for fair games!", LOOKS[g_look].like);
-    queueMessage(queue, 15, &msg, sizeof msg);
-    logf("game: announced in game chat (frame %d, machine %d)\n", frame, me);
-}
-
-static bool installGameAnnounce() {
-    BYTE *input = find("GameInput", (const BYTE *)"\x00\x00\x00\x00\x00\x00\x53\x55\x8B\xAC\x24\x40\x04\x00\x00\x8B\x85\x88\x04\x00\x00\x8B\x08\x8B\x51\x04\x8B\x02\x8B\x11\x56\x89\x44\x24\x28\x8B\x42\x14\x33\xF6",
-                       "??????xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
-    g_taskMessageSend = find("TaskMessageSend", (const BYTE *)"\x00\x00\x00\x00\x00\x00\x83\xE6\xFC\x8D\x4E\x04\xE8\x00\x00\x00\x00\x85\xC0\x75\x04\x5E\xC2\x08\x00\x85\xF6\x8B\x4C\x24\x08\x89\x08\x74\x12\x8B\x54\x24\x0C\x56",
-                             "??????xxxxxxx????xxxxxxxxxxxxxxxxxxxxxxx");
-    if (!input || !g_taskMessageSend) return false;
-    if (BYTE *pi = find("ProcessInput", (const BYTE *)"\x00\x00\x00\x00\x00\x00\x53\x56\x8B\xF0\x33\xDB\x39\x9E\x70\x02\x00\x00\x74\x00\x38\x9E\x90\x04\x00\x00\x75\x00\x8B\x86\x64\x02",
-                        "??????xxxxxxxxxxxxx?xxxxxxx?xxxx")) {
-        if (MH_CreateHook(pi, (void *)&hookProcessInput, &g_origProcessInput) == MH_OK && MH_EnableHook(pi) == MH_OK)
-            logf("in-game announcement via ProcessInput 0x%08lX (every frame)\n", (DWORD)pi);
-    } else logf("ProcessInput not found – announcement only when the chat is used\n");
+static void installShowChat() {
     g_showChat = (ShowChat_t)find("ShowChatMessage", (const BYTE *)"\x81\xEC\x00\x00\x00\x00\x53\x55\x8B\xAC\x24\x00\x00\x00\x00\x80\xBD\x00\x00\x00\x00\x00\x8B\x85\x00\x00\x00\x00\x8B\x48\x24\x56\x8B\xB1\x00\x00\x00\x00\x57",
                                   "??????xxxxx????xx?????xx????xxxxxx????x");
     if (!g_showChat) logf("ShowChatMessage not found – no local lines in a match\n");
-    if (MH_CreateHook(input, (void *)&hookGameInput, (void **)&origGameInput) != MH_OK || MH_EnableHook(input) != MH_OK)
-        return false;
-    logf("in-game announcement active (input 0x%08lX, queue 0x%08lX)\n", (DWORD)input, (DWORD)g_taskMessageSend);
-    return true;
-}
-
-static std::string dllDir(HINSTANCE self) {
-    char path[MAX_PATH] = "";
-    GetModuleFileNameA(self, path, sizeof path);
-    std::string p(path);
-    size_t slash = p.find_last_of("\\/");
-    return slash == std::string::npos ? "." : p.substr(0, slash);
 }
 
 // Everything a look decides: read <look>\look.ini, load its graphics. Called at start and – in a lobby – whenever the
@@ -3112,14 +2935,14 @@ static void loadLook(int look) {
 
 BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (reason != DLL_PROCESS_ATTACH) {
-        if (reason == DLL_PROCESS_DETACH && g_log) fclose(g_log);
+        if (reason == DLL_PROCESS_DETACH) wk::logClose();
         return TRUE;
     }
-    const std::string dllFolder = dllDir(self), mainIni = dllFolder + "\\wkBallisticHistory.ini";
+    const std::string dllFolder = wk::dllDir(self), mainIni = dllFolder + "\\wkBallisticHistory.ini";
     if (!GetPrivateProfileIntA("General", "Enabled", 1, mainIni.c_str())) return TRUE;
     char logDir[MAX_PATH] = "";   // development: keep the log out of the game folder
     GetPrivateProfileStringA("General", "LogDir", dllFolder.c_str(), logDir, sizeof logDir, mainIni.c_str());
-    g_log = fopen((std::string(logDir) + "\\wkBallisticHistory.log").c_str(), "w");
+    wk::logOpenPath((std::string(logDir) + "\\wkBallisticHistory.log").c_str());
     // The look: [General] Look= picks a folder <LooksDir>\<look>\ with look.ini + its files. Everything below reads
     // look.ini; relative paths in it are relative to the look's folder ("dir").
     char lookName[32] = "", looksDir[MAX_PATH] = "";
@@ -3133,18 +2956,23 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     g_looksDir = looksDir;
     GetPrivateProfileStringA("General", "SwitchKey", "Ctrl+J", g_swName, sizeof g_swName, mainIni.c_str());
     parseSwitchKey(g_swName);
-    HMODULE exe = GetModuleHandleA(nullptr);
-    auto nt = (PIMAGE_NT_HEADERS)((BYTE *)exe + ((PIMAGE_DOS_HEADER)exe)->e_lfanew);
-    g_base = (BYTE *)exe;
-    g_size = nt->OptionalHeader.SizeOfImage;
+    wk::peImageRange(g_base, g_size);
     if (MH_Initialize() != MH_OK) { logf("MinHook init failed\n"); return TRUE; }
-    if (installAnnounce()) installLookCommand();
-    else { MH_DisableHook(MH_ALL_HOOKS); logf("lobby functions not found – wkBallisticHistory stays OFF\n"); return TRUE; }
-    if (!installGameAnnounce()) {   // no announcement → no wkMinimal at all
+    wk::AnnounceConfig ac{};
+    ac.moduleName = "wkBallisticHistory";
+    ac.formatLobby = &bhFormatLobby;
+    ac.formatGame = &bhFormatGame;
+    ac.onLobbyEntered = &bhLobbyEntered;
+    ac.onLobbyDisplay = &bhLobbyDisplay;
+    ac.onGameTick = &bhGameTick;
+    ac.onBeforeGameAnnounce = &bhBeforeGameAnnounce;
+    if (!wk::installAnnounce(ac)) {   // no announcement → no wkBallisticHistory at all
         logf("lobby or game chat functions not found – wkBallisticHistory stays OFF (it must be able to tell other players)\n");
         MH_DisableHook(MH_ALL_HOOKS);
         return TRUE;
     }
+    installLookCommand();
+    installShowChat();
     {   // RedrawLandRegion: osc (land outline) + land filter; searched once, used per look
         static const BYTE pat[] = "\x57\x8B\xF8\x81\xBF\x00\x00\x00\x00\x00\x00\x00\x00\x7C\x05\xE8\x00\x00\x00\x00\x8B\x87\x00\x00\x00\x00\x66\x8B\x4C\x24\x00\x66\x89\x8C\xC7\x00\x00\x00\x00\x8B\x97\x00\x00\x00\x00\x66\x8B\x44\x24\x00\x66\x89\x84\xD7\x00\x00\x00\x00\x8B\x8F\x00\x00\x00\x00\x66\x8B\x54\x24\x00";
         g_redrawLand = find("RedrawLandRegion", pat, "?????????????xxx????xx????xxxx?xxxx????xx????xxxx?xxxx????xx????xxxx?");

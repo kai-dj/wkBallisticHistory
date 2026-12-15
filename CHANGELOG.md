@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1-alpha – 2026-12-15
+
+- The fairness announcement in the game chat comes in every case now: also from a machine that is not on turn, and
+  offline with the chat box closed (W:A only empties its chat queue while the box is open – the module does it
+  itself now, the way the game does). Same fix as in wkMinimal 0.1.0.
+- Internals: shared helpers (log, pattern scan, ini, announcement) moved to wkcommon, bundled in
+  `third_party/wkcommon/`. No change in the looks.
+
 ## 0.1.0-alpha – 2026-12-11
 
 First release. One module for all looks; it replaces the single modules wkGORILLAdotBAS, wkOscilloscope and

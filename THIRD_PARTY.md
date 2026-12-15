@@ -4,6 +4,8 @@
   **VileR** (https://int10h.org/oldschool-pc-fonts/), file `Bm437_IBM_EGA_8x14.FON`, licensed **CC BY-SA 4.0**
   (`LICENSE-font.txt`). Converted unchanged to 256 × 14 raw bytes; the converted file stays under CC BY-SA 4.0.
 - **MinHook** (Tsuda Kageyu, BSD 2-clause) – compiled in, not part of this repository.
+- **wkcommon** (`third_party/wkcommon/`): aik's shared WormKit helpers, MIT like this repository (a copy is kept in
+  each repository). The announcement code in it uses the patterns credited below (wkTerrainSync / wkRealTime, WormForge).
 - Hook patterns and research from wkHatFun, wkMinimal, wkWormsOne, wkGORILLAdotBAS, wkOscilloscope (same author),
   wkTerrainSync / wkRealTime (lobby + chat functions, WTFPL), wkJellyWorm (land redraw, bitmap layout, WTFPL),
   WormForge (display blit, text boxes, ProcessInput / match chat), rUNaW4y's wkRGBA (worm labels) – see the notes.
